@@ -1,0 +1,37 @@
+name: Daily News Fetch
+
+on:
+  schedule:
+    - cron: "0 1 * * *"  # 08:00 Bangkok (UTC+7)
+  workflow_dispatch:       # รันมือได้จาก GitHub UI
+
+jobs:
+  fetch-news:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run fetch_news.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/fetch_news.py
+
+      - name: Commit and push news files
+        run: |
+          git config user.name "Divine News Bot"
+          git config user.email "actions@github.com"
+          git add tech/ crypto/
+          git diff --staged --quiet || git commit -m "news: $(date +'%Y-%m-%d') daily update"
+          git push
