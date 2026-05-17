@@ -79,9 +79,14 @@ def summarize(raw: str, header: str, focus: str) -> str:
 def run(key: str, cfg: dict):
     print(f"[{key}] Fetching RSS...")
     raw = fetch_rss(cfg["feeds"])
+    if not raw.strip():
+        print(f"[{key}] No articles fetched, skipping.")
+        return
     print(f"[{key}] Summarizing...")
     content = summarize(raw, cfg["header"], cfg["focus"])
-    path = f"{cfg['folder']}/{today}.md"
+    folder = cfg["folder"]
+    os.makedirs(folder, exist_ok=True)
+    path = f"{folder}/{today}.md"
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
     print(f"[{key}] Saved: {path}")
